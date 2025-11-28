@@ -18,20 +18,15 @@ const ProcessingScreen: React.FC<ProcessingScreenProps> = ({ isLoading, onComple
   ];
 
   useEffect(() => {
-    // We want the progress bar to move fast initially, then hang at 90% until `isLoading` becomes false.
     let timer: ReturnType<typeof setInterval>;
     
     const updateProgress = () => {
       setProgress(prev => {
-        // If we are still loading, cap at 90%
         if (isLoading) {
           if (prev >= 90) return 90;
-          // Logarithmic slowdown
-          const increment = Math.max(0.5, (90 - prev) / 20);
+          const increment = Math.max(0.2, (90 - prev) / 30);
           return prev + increment;
-        } 
-        // If loading is done, quickly go to 100
-        else {
+        } else {
           if (prev >= 100) return 100;
           return prev + 5;
         }
@@ -43,10 +38,8 @@ const ProcessingScreen: React.FC<ProcessingScreenProps> = ({ isLoading, onComple
     return () => clearInterval(timer);
   }, [isLoading]);
 
-  // Handle step updates based on progress
   useEffect(() => {
     const stepsCount = steps.length;
-    // Map 0-90% to the first 3 steps, use the last step for the final polish
     const currentStep = Math.min(
       Math.floor((progress / 95) * stepsCount), 
       stepsCount - 1

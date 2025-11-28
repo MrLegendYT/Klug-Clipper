@@ -1,9 +1,6 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { ClipData } from "../types";
 
-// Initialize Gemini Client
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-
 const MODEL_ID = "gemini-2.5-flash";
 
 // --- Helpers ---
@@ -106,6 +103,7 @@ const extractFrameFromVideo = async (file: File, timeInSeconds: number): Promise
  * Either analyzes full video (if small) or uses smart distribution (if large).
  */
 const getInitialClipSegments = async (file: File, videoDuration: number): Promise<Partial<ClipData>[]> => {
+  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
   const MAX_ANALYSIS_SIZE = 25 * 1024 * 1024; // Bumped to 25MB
 
   // 1. Full Video Analysis (Small Files)
@@ -170,6 +168,7 @@ const getInitialClipSegments = async (file: File, videoDuration: number): Promis
  * Extracts a frame from the MIDDLE of the clip to ensure the title matches the action.
  */
 const refineTitleWithVision = async (file: File, startTime: number): Promise<string | null> => {
+  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
   try {
     // Capture frame at start + 28 seconds (Middle of the 57s clip)
     // This captures the "peak" action rather than the setup.
