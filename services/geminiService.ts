@@ -6,6 +6,20 @@ const MODEL_ID = "gemini-2.5-flash";
 // --- Helpers ---
 
 /**
+ * Safely retrieve API Key to prevent "ReferenceError: process is not defined" 
+ * in browser environments where process polyfills are missing.
+ */
+const getApiKey = (): string => {
+  try {
+    // @ts-ignore
+    return (typeof process !== 'undefined' && process.env) ? process.env.API_KEY : '';
+  } catch (e) {
+    console.error("Environment variable access error:", e);
+    return '';
+  }
+};
+
+/**
  * Converts a File to Base64 (for small video uploads)
  */
 const fileToBase64 = (file: File): Promise<string> => {
@@ -103,7 +117,10 @@ const extractFrameFromVideo = async (file: File, timeInSeconds: number): Promise
  * Either analyzes full video (if small) or uses smart distribution (if large).
  */
 const getInitialClipSegments = async (file: File, videoDuration: number): Promise<Partial<ClipData>[]> => {
-  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+  const apiKey = getApiKey();
+  if (!apiKey) throw new Error("API Key is missing. Please check your environment configuration.");
+  
+  const ai = new GoogleGenAI({ apiKey });
   const MAX_ANALYSIS_SIZE = 25 * 1024 * 1024; // Bumped to 25MB
 
   // 1. Full Video Analysis (Small Files)
@@ -168,7 +185,10 @@ const getInitialClipSegments = async (file: File, videoDuration: number): Promis
  * Extracts a frame from the MIDDLE of the clip to ensure the title matches the action.
  */
 const refineTitleWithVision = async (file: File, startTime: number): Promise<string | null> => {
-  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+  const apiKey = getApiKey();
+  if (!apiKey) return null;
+
+  const ai = new GoogleGenAI({ apiKey });
   try {
     // Capture frame at start + 28 seconds (Middle of the 57s clip)
     // This captures the "peak" action rather than the setup.
